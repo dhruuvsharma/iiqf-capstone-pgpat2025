@@ -15,10 +15,10 @@ Models were chosen on data up to May 2025. The 18 months from June 2025 to Novem
 
 | Question | Answer |
 |---|---|
-| 1. Up or down next session? | Close to even. The chosen model's test ROC-AUC is 0.526 (95% interval 0.505 to 0.545), where 0.5 is chance. |
+| 1. Up or down next session? | Close to even. The chosen model's test ROC-AUC is 0.526 (95% interval 0.505 to 0.545), where 0.5 is chance. On six other stocks it is 0.490: no edge. |
 | 2. Which indicators matter? | NIFTY moves carry over a little, single-stock moves partly reverse, and a high India VIX lowers P(UP). |
-| 3. Return and risk forecasts? | Nothing beats a zero forecast for returns. Volatility can be forecast better than a rolling average. |
-| 4. How to spread capital? | Equal weight is a sensible default. The model-informed portfolio did best in the test (Sharpe 0.09 against -0.05), but the gap is within noise. |
+| 3. Return and risk forecasts? | Nothing beats a zero forecast for returns. Volatility can be forecast better than with a rolling average. Both results repeat on six other stocks. |
+| 4. How to spread capital? | Equal weight is a sensible default. The model-informed portfolio did best in the test (Sharpe 0.09 against -0.05), but the gap is within noise and reversed on six other stocks. |
 | 5. Which stocks for whom? | The engine ranks stocks for conservative, balanced and growth investors, gives a reason for each, and holds cash to respect a drawdown limit. |
 
 Trading the daily signal would have **lost 7.3% a year after costs**, against a 1.5% gain from holding all ten stocks. That negative result is the most useful one here.
@@ -43,6 +43,7 @@ The saved Yahoo Finance snapshot and a fixed seed make the results repeatable. O
 | `python -m capstone recommend --profile balanced --horizon 6 --max-drawdown 20` | Recommendation for one investor |
 | `python -m capstone recommend --profile growth --universe RELIANCE,LT,NTPC,INFY` | The same for a chosen set of stocks |
 | `python -m capstone agents --interactive` | Runs the phases as agents and stops at three human gates |
+| `python -m capstone other-stocks` | Repeats phases A to G on six other stocks, about six minutes |
 | `python -m capstone approve --name "Your Name"` | Signs and releases the draft recommendation |
 | `python -m capstone report`, `guide` | Rebuild the Word report or the guide |
 | `pytest` | Runs the tests |
@@ -63,8 +64,9 @@ The saved Yahoo Finance snapshot and a fixed seed make the results repeatable. O
 | `src/capstone/forecast.py` | Phase F: ARIMA, SARIMAX, HAR, GARCH, GJR-GARCH, GRU |
 | `src/capstone/portfolio.py` | Phase G: five strategies, back-test, sensitivity |
 | `src/capstone/recommend.py` | Phase H: recommendation engine |
+| `src/capstone/replication.py`, `config_other_stocks.yaml` | Robustness check on six other stocks |
 | `src/capstone/agents.py` | Phase I: seven agents, supervisor, human gates |
-| `outputs/tables`, `outputs/figures` | Every result. The first letter of a file is its phase; `t_` is the final test |
+| `outputs/tables`, `outputs/figures` | Every result. The first letter of a file is its phase; `t_` is the final test, `r_` the check on other stocks |
 | `outputs/agents/supervisor_report.md` | The recorded agent run, with warnings and gate decisions |
 | `data/raw` | The Yahoo Finance snapshot |
 | `tests` | Look-ahead, data, indicator, forecast, portfolio, engine and agent tests |

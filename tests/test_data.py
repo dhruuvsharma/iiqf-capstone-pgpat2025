@@ -41,3 +41,19 @@ def test_panel_keeps_every_row_and_ticker(cfg, cleaned):
     panel = data.combine(cleaned[0])
     assert len(panel) == sum(len(d) for d in cleaned[0].values())
     assert set(panel.index.get_level_values("Ticker")) == set(cfg.tickers)
+
+
+def test_corporate_actions_may_be_empty(cfg, frames, monkeypatch):
+    quiet = "INFY.NS"  # no split and no demerger in the window
+    monkeypatch.setitem(cfg.raw["universe"], "tickers", {quiet: cfg["universe"]["tickers"][quiet]})
+    assert data.corporate_actions(cfg, frames).empty
+
+
+def test_extending_settings_changes_only_what_is_listed(cfg):
+    from capstone.config import ROOT, load_config
+
+    other = load_config(ROOT / "config_other_stocks.yaml")
+    assert not set(other.tickers) & set(cfg.tickers)
+    assert other.tables != cfg.tables and other.data_processed != cfg.data_processed
+    for key in ("window", "splits", "costs", "forecast", "portfolio", "recommendation", "classification", "seed"):
+        assert other[key] == cfg[key]

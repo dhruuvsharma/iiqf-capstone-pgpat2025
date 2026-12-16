@@ -220,7 +220,7 @@ def corporate_actions(cfg: Config, frames: dict[str, pd.DataFrame]) -> pd.DataFr
                  for d, v in sp[sp != 0].items()]
         rows += [{"ticker": t, "date": pd.Timestamp(d).date(), "event": e, "return_pct": r[d], "treatment": how}
                  for (k, d), (e, how) in DEMERGERS.items() if k == t]
-    return pd.DataFrame(rows).sort_values("date").reset_index(drop=True)
+    return pd.DataFrame(rows, columns=["ticker", "date", "event", "return_pct", "treatment"]).sort_values("date").reset_index(drop=True)
 
 
 def return_summary(stocks: dict[str, pd.DataFrame]) -> pd.DataFrame:

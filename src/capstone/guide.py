@@ -7,7 +7,7 @@ from pathlib import Path
 from . import plots
 from . import recommend as rc
 from .config import Config
-from .report import REPO, Doc, _short, pct
+from .report import REPO, Doc, _short, other_stocks, pct
 
 
 def build(cfg: Config, s: dict) -> Path:
@@ -100,6 +100,7 @@ def commands(doc, cfg, s):
         ["python -m capstone run --refresh", "The same with a new download from Yahoo Finance"],
         ["python -m capstone recommend ...", "A recommendation for one investor (next section)"],
         ["python -m capstone agents --interactive", "The agent workflow, stopping at each human gate"],
+        ["python -m capstone other-stocks", "Repeats phases A to G on six other stocks, in about six minutes"],
         ["python -m capstone figures", "Redraws the charts from the last run"],
         ["python -m capstone report", "Rebuilds the report as a Word file"],
         ["python -m capstone guide", "Rebuilds this guide as a Word file"],
@@ -148,7 +149,7 @@ def settings(doc, cfg, s):
         ["recommendation: profiles", "Score weights and risk limits for each investor profile"],
     ]
     doc.table(["Setting", "What it controls"], rows, [5.0, 11.6], "The settings most likely to be changed.", left=2, size=9.5)
-    doc.p("**Finding a result.** Files in outputs/tables and outputs/figures start with the letter of their phase: c_ for classifiers, g_ for portfolios and so on. Files that start with t_ belong to the final test.")
+    doc.p("**Finding a result.** Files in outputs/tables and outputs/figures start with the letter of their phase: c_ for classifiers, g_ for portfolios and so on. Files that start with t_ belong to the final test, and r_ is the check on other stocks.")
 
 
 def results(doc, cfg, s):
@@ -156,6 +157,7 @@ def results(doc, cfg, s):
     ci, e = T["intervals"].loc[T["primary"]], T["economics"].loc[T["primary"]]
     v = s["F"]["volatility_scores"].query("segment == 'test'").set_index("model")["QLIKE"]
     ch = s["F"]["choice"]["volatility_model"]
+    o = other_stocks(cfg)
     doc.h1("Main results")
     rows = [
         ["Next-session direction", f"ROC-AUC {ci['roc_auc']:.3f} (95% interval {ci['auc_low']:.3f} to {ci['auc_high']:.3f}); 0.5 is chance"],
@@ -163,9 +165,10 @@ def results(doc, cfg, s):
         ["Return forecasts", "No model beats a forecast of zero"],
         ["Volatility forecasts", f"{pct(1 - v[ch] / v['Rolling 21-day'], 0)} less error than a 21-day rolling average"],
         ["Portfolios", f"Best Sharpe ratio {perf.loc['Model-informed Sharpe', 'sharpe']:.2f} (model-informed) against {perf.loc['Equal weight', 'sharpe']:.2f} (equal weight); the gap is within noise"],
+        ["Check on six other stocks", f"The direction edge disappears (ROC-AUC {o['roc_auc']:.3f}). The volatility result repeats"],
     ]
     doc.table(["Topic", "Test period, June 2025 to November 2026"], rows, [4.2, 12.4], "Results on data the models had not seen.", left=2, size=9.5)
-    doc.p("The small edge and the loss after costs are findings, not faults. Daily direction in large, liquid stocks is close to random, and a model that claimed much more would deserve suspicion.")
+    doc.p("The missing edge and the loss after costs are findings, not faults. Daily direction in large, liquid stocks is close to random, and a model that claimed much more would deserve suspicion.")
 
 
 def trouble(doc, cfg, s):

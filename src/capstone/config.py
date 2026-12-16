@@ -27,9 +27,11 @@ class Config:
 
     def __post_init__(self) -> None:
         # CAPSTONE_OUT redirects the results, so a trial run cannot overwrite the recorded one.
-        out = Path(os.environ.get("CAPSTONE_OUT", self.root / "outputs"))
+        default = "outputs"
+        name = self.raw.get("output_dir", default)
+        out = Path(os.environ.get("CAPSTONE_OUT", self.root / name))
         self.data_raw = self.root / "data" / "raw"
-        self.data_processed = self.root / "data" / "processed"
+        self.data_processed = self.root / "data" / "processed" if name == default else out / "processed"
         self.tables = out / "tables"
         self.figures = out / "figures"
         self.models = out / "models"
@@ -98,5 +100,12 @@ def _plain(o):
 
 
 def load_config(path: Path | None = None) -> Config:
+    """Read a settings file. One that says ``extends`` only lists what differs from its parent."""
     path = path or ROOT / "config.yaml"
-    return Config(yaml.safe_load(path.read_text(encoding="utf-8")))
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if "extends" in raw:
+        base = yaml.safe_load((path.parent / raw.pop("extends")).read_text(encoding="utf-8"))
+        for key, value in raw.items():
+            base[key] = {**base.get(key, {}), **value} if isinstance(value, dict) else value
+        raw = base
+    return Config(raw)

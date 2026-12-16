@@ -83,3 +83,8 @@ def test_performance_on_a_known_path():
     p = pf.performance(d, 0.0)
     assert p["cumulative_return"] == pytest.approx(1.1 * 0.5 * 1.2 - 1)
     assert p["max_drawdown"] == pytest.approx(-0.5)
+
+
+def test_an_impossible_weight_cap_is_explained():
+    with pytest.raises(ValueError, match="cannot be fully invested"):
+        pf.min_variance(np.eye(6) * 0.04, 0.15)

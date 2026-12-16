@@ -1,0 +1,12 @@
+# Robustness check: the whole procedure again on six other NIFTY 50 stocks.
+# Everything not listed here comes from config.yaml.
+extends: config.yaml
+output_dir: outputs_other_stocks
+universe:
+  tickers:
+    TCS.NS:        {name: Tata Consultancy Services, sector: Information Technology}
+    ICICIBANK.NS:  {name: ICICI Bank, sector: Banking}
+    ITC.NS:        {name: ITC, sector: Consumer Staples}
+    TITAN.NS:      {name: Titan, sector: Consumer Durables}
+    ASIANPAINT.NS: {name: Asian Paints, sector: Paints}
+    ULTRACEMCO.NS: {name: UltraTech Cement, sector: Cement}

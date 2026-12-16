@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--horizon", type=int, help="months (default: the profile's)")
     p.add_argument("--max-drawdown", type=float, help="percent, for example 20 (default: the profile's)")
     p.add_argument("--universe", help="comma-separated subset, for example RELIANCE,INFY,LT,NTPC")
+    sub.add_parser("other-stocks", help="robustness check: repeat phases A to G on six other stocks")
     sub.add_parser("figures", help="redraw every figure from the saved run")
     sub.add_parser("report", help="rebuild the Word report from the saved run")
     sub.add_parser("guide", help="rebuild the Word project guide from the saved run")
@@ -91,6 +92,13 @@ def _report(cfg, a) -> int:
     return 0
 
 
+def _other_stocks(cfg, a) -> int:
+    from . import replication
+
+    print(replication.run(cfg).to_string())
+    return 0
+
+
 def _guide(cfg, a) -> int:
     from . import guide, pipeline
 
@@ -98,7 +106,7 @@ def _guide(cfg, a) -> int:
     return 0
 
 
-COMMANDS = {"run": _run, "agents": _agents, "approve": _approve, "recommend": _recommend, "figures": _figures, "report": _report, "guide": _guide}
+COMMANDS = {"run": _run, "agents": _agents, "approve": _approve, "recommend": _recommend, "figures": _figures, "report": _report, "guide": _guide, "other-stocks": _other_stocks}
 
 if __name__ == "__main__":
     raise SystemExit(main())

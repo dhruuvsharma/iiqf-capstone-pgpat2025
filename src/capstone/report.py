@@ -16,7 +16,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 from . import recommend as rc
-from .config import Config
+from .config import ROOT, Config, load_config
 from .indicators import FEATURES
 
 NAVY, GREY = RGBColor(0x17, 0x36, 0x5D), RGBColor(0x59, 0x59, 0x59)
@@ -237,11 +237,17 @@ class Doc:
 def build(cfg: Config, s: dict) -> Path:
     doc = Doc()
     doc.title("December 2026")
-    for part in (summary, phase_a, phase_b, phase_c, phase_d, phase_e, test_results, phase_f, phase_g, phase_h, phase_i, limits, reproduce, appendix):
+    for part in (summary, phase_a, phase_b, phase_c, phase_d, phase_e, test_results, phase_f, phase_g, phase_h, phase_i, robustness, limits, reproduce, appendix):
         part(doc, cfg, s)
     path = cfg.reports / "Capstone_Report.docx"
     doc.d.save(path)
     return path
+
+
+def other_stocks(cfg) -> dict:
+    """The robustness check as numbers (``python -m capstone other-stocks``)."""
+    t = cfg.load_table("r_other_stocks", index_col=0)["Six others"]
+    return {k: float(v) if k.startswith(("roc", "auc", "net", "holding", "qlike", "sharpe")) else v for k, v in t.items()}
 
 
 def _fig(cfg, name):
@@ -270,22 +276,23 @@ def summary(doc, cfg, s):
     doc.p(
         "This project builds one process that takes six years of daily data for ten NSE stocks and answers the research desk's five questions. "
         "Models and settings were chosen on data up to May 2025. The 18 months after that were kept aside and used only for scoring. "
-        "**The main finding is a limit: the chosen direction model ranks rising days above falling days slightly better than chance, but the edge is too small to pay trading costs. "
-        "Volatility is more predictable than direction, although using that forecast did not make the test portfolios safer.**")
+        "**The main finding is a limit. On these ten stocks the chosen direction model ranks rising days above falling days slightly better than chance, but the edge is too small to pay trading costs, and it did not appear when the whole procedure was repeated on six other stocks. "
+        "Volatility is more predictable than direction, and that result did repeat.**")
+    o = other_stocks(cfg)
     inc = {k: ", ".join(cfg.label(t) for t in r["table"].index[r["table"]["decision"] == "Include"]) for k, r in recs.items()}
     rows = [
         ["1. Will the market rise or fall next session?",
          f"Close to even. On {day(m['as_of'])} the average P(UP) over the ten stocks was {pct(m['average_p_up'])}, with {m['stocks_above_half']} of 10 above 50%. The highest was {_short(cfg, best['Ticker'])} at {pct(best['p_up'])}.",
-         f"Weak. Test ROC-AUC {ci['roc_auc']:.3f} (95% interval {ci['auc_low']:.3f} to {ci['auc_high']:.3f}); 0.500 is chance."],
+         f"Weak. Test ROC-AUC {ci['roc_auc']:.3f} (95% interval {ci['auc_low']:.3f} to {ci['auc_high']:.3f}); 0.500 is chance. On six other stocks: {o['roc_auc']:.3f}, no edge."],
         ["2. Which indicators matter most?",
          f"{', '.join(sel[:5])}. Market-wide moves and short-term reversal matter more than the classic trend signals.",
          "Moderate. The ranking is fairly stable from period to period, but it describes the model, not causes."],
         ["3. What do forecasts say about return and risk?",
          f"Returns: nothing better than a forecast of zero. Risk: the {ch} model forecasts next-month volatility with {pct(1 - vs.loc[ch, 'QLIKE'] / vs.loc['Rolling 21-day', 'QLIKE'], 0)} less error (QLIKE) than a rolling average.",
-         "Strong on both points: they hold in validation and in test."],
+         "Strong on both points: they hold in validation, in test and on six other stocks."],
         ["4. How should capital be distributed?",
          f"Equal weight is the sensible default. No optimised portfolio beat it reliably in the test: the best one had a Sharpe ratio of {perf.loc['Model-informed Sharpe', 'sharpe']:.2f} against {perf.loc['Equal weight', 'sharpe']:.2f}.",
-         f"Weak. The 95% interval for that gap runs from {diff['low']:.2f} to {diff['high']:.2f}."],
+         f"Weak. The 95% interval for that gap runs from {diff['low']:.2f} to {diff['high']:.2f}, and it reversed on six other stocks."],
         ["5. Which stocks fit which investor?",
          f"Conservative: {inc['conservative']}. Balanced: {inc['balanced']}. Growth: {inc['growth']}. Cash share: {pct(recs['conservative']['risk']['cash_share'], 0)}, {pct(recs['balanced']['risk']['cash_share'], 0)} and {pct(recs['growth']['risk']['cash_share'], 0)}.",
          "The limits on risk are enforced. No score has predicted which stocks return more."],
@@ -450,8 +457,8 @@ def test_results(doc, cfg, s):
     doc.figure(_fig(cfg, "c_auc"), "ROC-AUC in validation and in test, with 95% intervals.", "Dot and interval chart of ROC-AUC for every model in validation and test.")
     nets = [n for n in m.index if n.split()[0] in ("MLP", "GRU", "LSTM")]
     sd = T["seed_spread"]
-    doc.p(f"**Is there skill?** A little. The primary model scores {ci.loc[prim, 'roc_auc']:.3f} and its interval stays above 0.5. Over the whole test period, including the first sessions, it scores {x.loc[prim, 'roc_auc']:.3f}. "
-          f"Accuracy is {pct(m.loc[prim, 'accuracy'])}, against {pct(1 - m['actual_up_share'].iloc[0])} for always saying DOWN, and that gap is within noise.")
+    doc.p(f"**Is there skill?** On these ten stocks, a little. The primary model scores {ci.loc[prim, 'roc_auc']:.3f} and its interval stays above 0.5. Over the whole test period, including the first sessions, it scores {x.loc[prim, 'roc_auc']:.3f}. "
+          f"Accuracy is {pct(m.loc[prim, 'accuracy'])}, against {pct(1 - m['actual_up_share'].iloc[0])} for always saying DOWN, and that gap is within noise. The check on six other stocks, near the end of this report, found no skill at all.")
     doc.p(f"**Do the neural networks help?** No. The {nets[0].split()[0]} scores {ci.loc[nets[0], 'roc_auc']:.3f} and the {nets[1].split()[0]} {ci.loc[nets[1], 'roc_auc']:.3f}; the compact logistic regression gets {ci.loc['Logistic regression (compact)', 'roc_auc']:.3f} with far less machinery. "
           f"Changing only the random seed moves a network's AUC between {sd['test_auc'].min():.3f} and {sd['test_auc'].max():.3f}, which is wider than the gaps between models. The MLP also says UP on {pct(m.loc['MLP (compact)', 'predicted_up_share'], 0)} of days, so its ranking has some value but its labels do not.")
     doc.p(f"**Is there overfitting?** Yes, where the models are flexible. The random forest falls from {x.loc['Random forest', 'train_auc']:.2f} in training to {x.loc['Random forest', 'roc_auc']:.2f} in test. All four compact models beat every full-feature model in the test, which favours the smaller set, although each single gap is within noise.")
@@ -546,7 +553,7 @@ def phase_g(doc, cfg, s):
     doc.p(f"**The two periods tell different stories.** In validation every optimised portfolio had a higher Sharpe ratio than equal weight. In the test only one did, and {_worst(t)} had the lowest. "
           f"Minimum variance did keep volatility lowest among the plain methods ({pct(t.loc['Minimum variance', 'annual_volatility'])} against {pct(t.loc['Equal weight', 'annual_volatility'])} for equal weight), but the gap was small and its drawdown was deeper. "
           f"The better volatility forecasts did not help either: the forecast version had a volatility of {pct(t.loc['Forecast min variance', 'annual_volatility'])} and traded about twice as much.")
-    doc.p(f"**The model-informed portfolio did best, but the evidence is thin.** Its test Sharpe was {t.loc['Model-informed Sharpe', 'sharpe']:.2f} against {t.loc['Equal weight', 'sharpe']:.2f} for equal weight. The difference of {a['sharpe_difference']:.2f} has a 95% interval from {a['low']:.2f} to {a['high']:.2f}, so it may well be luck. "
+    doc.p(f"**The model-informed portfolio did best, but the evidence is thin.** Its test Sharpe was {t.loc['Model-informed Sharpe', 'sharpe']:.2f} against {t.loc['Equal weight', 'sharpe']:.2f} for equal weight. The difference of {a['sharpe_difference']:.2f} has a 95% interval from {a['low']:.2f} to {a['high']:.2f}, so it may well be luck. On six other stocks it did worse than equal weight. "
           f"All returns in the test were below or near the {pct(pc['risk_free'], 0)} risk-free rate. Cash would have been hard to beat.")
     doc.h2("Sensitivity")
     se = G["sensitivity"].query("segment == 'test'").pivot(index="setting", columns="strategy", values="sharpe")
@@ -640,6 +647,33 @@ def phase_i(doc, cfg, s):
     doc.p(f"Status of the recorded run: **{data['status']}**.")
 
 
+def robustness(doc, cfg, s):
+    t = cfg.load_table("r_other_stocks", index_col=0)
+    a, b = t["Original ten"], other_stocks(cfg)
+    listed = load_config(ROOT / "config_other_stocks.yaml")["universe"]["tickers"]
+    names = [listed[f"{x}.NS"]["name"] for x in b["stocks"].split(", ")]
+
+    def num(k: str) -> float:
+        return float(a[k])
+
+    doc.h1("Does it hold for other stocks?")
+    doc.p(f"A result found on ten stocks may belong to those ten. Phases A to G were therefore repeated from the start on six other NIFTY 50 stocks: {', '.join(names[:-1])} and {names[-1]}. "
+          "Dates, costs, grids and rules stayed the same, and nothing was carried over. The check was added after the main results were known. Its result is reported as it came out.", keep=True)
+    rows = [
+        ["Model chosen in validation", a["primary_model"], b["primary_model"]],
+        ["Direction: test ROC-AUC", f"{num('roc_auc'):.3f} ({num('auc_low'):.3f} to {num('auc_high'):.3f})", f"{b['roc_auc']:.3f} ({b['auc_low']:.3f} to {b['auc_high']:.3f})"],
+        ["Trading the signal, after costs", f"{pct(num('net_annual_return'))} a year", f"{pct(b['net_annual_return'])} a year"],
+        ["Holding the stocks", f"{pct(num('holding_annual_return'))} a year", f"{pct(b['holding_annual_return'])} a year"],
+        ["Does a return forecast beat zero?", "Yes" if a["return_model_beats_zero"] == "True" else "No", "Yes" if b["return_model_beats_zero"] == "True" else "No"],
+        ["Volatility error against a rolling average", f"{pct(num('qlike_reduction_vs_rolling'), 0)} lower ({a['volatility_model']})", f"{pct(b['qlike_reduction_vs_rolling'], 0)} lower ({b['volatility_model']})"],
+        ["Sharpe, model-informed against equal weight", f"{num('sharpe_model_informed'):.2f} against {num('sharpe_equal_weight'):.2f}", f"{b['sharpe_model_informed']:.2f} against {round(b['sharpe_equal_weight'], 2) + 0.0:.2f}"],
+    ]
+    doc.table(["Test period, June 2025 to November 2026", "Original ten", "Six others"], rows, [6.6, 5.0, 5.0], "The same procedure on two sets of stocks.", size=9)
+    doc.p("**Two findings repeat:** returns cannot be forecast better than zero, and volatility can be forecast better than with a rolling average. "
+          "**Two do not:** the small direction edge disappears, and the model-informed portfolio falls behind equal weight. "
+          "The fair reading is that this project found no dependable signal for direction, only a weak one in one set of stocks. It also supports equal weight as the default.")
+
+
 def limits(doc, cfg, s):
     doc.h1("Limitations")
     doc.bullets([
@@ -656,7 +690,7 @@ def limits(doc, cfg, s):
 def reproduce(doc, cfg, s):
     doc.h1("How to reproduce")
     doc.p("The public repository (address on the first page) contains the code, the data snapshot, the tests, every result table and an executed notebook. All settings are in config.yaml. With the snapshot and the fixed seed, a full run takes about ten minutes on a laptop and gives the same results.", keep=True)
-    rows = [["python -m capstone run", "All phases, A to H, and the figures"], ["python -m capstone run --refresh", "The same with a new download from Yahoo Finance"], ["python -m capstone agents --interactive", "The agent workflow with human gates"],
+    rows = [["python -m capstone run", "All phases, A to H, and the figures"], ["python -m capstone run --refresh", "The same with a new download from Yahoo Finance"], ["python -m capstone agents --interactive", "The agent workflow with human gates"], ["python -m capstone other-stocks", "The check on six other stocks"],
             ["python -m capstone recommend --profile balanced --max-drawdown 20", "A recommendation for one investor"], ["python -m capstone approve --name \"...\"", "Sign and release the draft"], ["pytest", "The tests, including the look-ahead checks"]]
     doc.table(["Command", "What it does"], rows, [9.4, 7.2], "Commands.", left=2)
     doc.h2("Sources")

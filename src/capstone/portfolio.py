@@ -40,6 +40,8 @@ def shrunk_mean(window: pd.DataFrame, shrink: float) -> np.ndarray:
 # Optimisers (long-only, sum to one, capped)
 # ---------------------------------------------------------------------------------------------
 def _solve(objective, n: int, cap: float, starts: list[np.ndarray]) -> np.ndarray:
+    if cap * n < 1 - 1e-9:
+        raise ValueError(f"{n} stocks with at most {cap:.0%} each cannot be fully invested. Raise max_weight or add stocks.")
     best, value = None, np.inf
     for w0 in starts:
         res = minimize(objective, w0, method="SLSQP", bounds=[(0.0, cap)] * n,
@@ -236,7 +238,7 @@ def run(cfg: Config, stocks, bench: pd.DataFrame, vol: pd.DataFrame, vol_model: 
 
     rows = []
     settings = [("base case", {})] + [(f"cost {b} bps per side", {"cost": b / 1e4}) for b in (0, 34, 50)]
-    settings += [(f"maximum weight {int(c * 100)}%", {"cap": c}) for c in (0.15, 0.30, 1.0)] + [("quarterly rebalancing", {"every_months": 3})]
+    settings += [(f"maximum weight {int(c * 100)}%", {"cap": c}) for c in (0.15, 0.30, 1.0) if c * returns.shape[1] >= 1] + [("quarterly rebalancing", {"every_months": 3})]
     for label, kw in settings:
         for s in STRATEGIES:
             r = runs[s] if not kw else backtest(cfg, s, returns, vol_fc, signal, **kw)
