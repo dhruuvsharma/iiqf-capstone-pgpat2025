@@ -9,6 +9,8 @@ from . import recommend as rc
 from .config import Config
 from .report import REPO, Doc, _short, other_stocks, pct
 
+NOTEBOOK = REPO.replace("https://github.com", "https://nbviewer.org/github") + "/blob/main/notebooks/Capstone.ipynb"
+
 
 def build(cfg: Config, s: dict) -> Path:
     doc = Doc()
@@ -32,8 +34,8 @@ def contents(doc, cfg, s):
     rows = [
         ["Project_Guide.pdf", "This guide"],
         ["Capstone_Report.pdf", "The full report: method, results, limitations, sources"],
-        ["Capstone_Notebook.html", "The executed notebook. Opens in any browser, nothing to install"],
-        ["project/", "The code, data snapshot, notebook, result tables and tests. The separate chart files and Word versions are only on GitHub, to keep the ZIP small"],
+        ["project/notebooks/", "The executed notebook, with every chart and table inside"],
+        ["project/", "The code, data snapshot, result tables and tests. The separate chart files and Word versions are only on GitHub, to keep the ZIP small"],
     ]
     doc.table(["File or folder", "What it is"], rows, [5.2, 11.4], "Contents of the ZIP file.", left=2, size=9.5)
 
@@ -75,10 +77,11 @@ def use_without_installing(doc, cfg, s):
     doc.h2("Without installing anything")
     doc.bullets([
         "Read **Capstone_Report.pdf** for the findings. Page 1 answers the five questions.",
-        "Open **Capstone_Notebook.html** in a browser to see every step with its code, tables and charts.",
         "Look in **project/outputs/tables** for every result as a CSV table.",
     ])
-    p = doc.p("The same material is online at ")
+    p = doc.p("The executed notebook, with every step, table and chart, opens in a browser at ")
+    doc.link(p, NOTEBOOK)
+    p = doc.p("Everything is also on GitHub at ")
     doc.link(p, REPO)
 
 
