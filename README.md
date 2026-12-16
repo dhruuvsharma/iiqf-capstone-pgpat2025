@@ -7,6 +7,7 @@ One repeatable process that takes six years of daily data for ten NSE stocks and
 - **Guide, how it works and how to use it:** [`reports/Project_Guide.pdf`](reports/Project_Guide.pdf)
 - **Report:** [`reports/Capstone_Report.pdf`](reports/Capstone_Report.pdf) ([Word](reports/Capstone_Report.docx))
 - **Notebook, executed:** [`notebooks/Capstone.ipynb`](notebooks/Capstone.ipynb)
+- **In the submission ZIP**, the guide and the report are in the top folder, and the separate chart files are left out to save space. `python -m capstone run` draws them again.
 - **Brief:** nine phases, A to I. All are covered, including the optional agent workflow.
 
 ## What it found
