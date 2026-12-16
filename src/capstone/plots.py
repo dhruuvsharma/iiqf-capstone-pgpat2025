@@ -6,6 +6,8 @@ in every figure it appears in. Ten stocks are never ten colours: they get one pa
 
 from __future__ import annotations
 
+import io
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -15,6 +17,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
+from PIL import Image
 
 from .config import Config
 
@@ -39,9 +42,12 @@ plt.rcParams.update({
 
 
 def _save(cfg: Config, fig, name: str):
+    """Save with a 256-colour palette: the same picture at about a third of the size."""
     path = cfg.figures / f"{name}.png"
-    fig.savefig(path)
+    buffer = io.BytesIO()
+    fig.savefig(buffer)
     plt.close(fig)
+    Image.open(buffer).convert("RGB").quantize(256, dither=Image.Dither.NONE).save(path, optimize=True, dpi=(160, 160))
     return path
 
 
@@ -70,6 +76,11 @@ def _hline(ax, y: float, text: str = ""):
 
 def _name(cfg: Config, ticker: str) -> str:
     return cfg["universe"]["tickers"][ticker]["name"]
+
+
+def _example(cfg: Config, preferred: str) -> str:
+    """The stock used for single-stock charts; the first one if the universe was changed."""
+    return preferred if preferred in cfg.tickers else cfg.tickers[0]
 
 
 def _panels(cfg: Config, stocks, title: str, draw, sharey=False, height=1.55):
@@ -163,7 +174,8 @@ def correlation(cfg, s):
 
 
 # --- Phase B ---------------------------------------------------------------------------------
-def indicator_example(cfg, s, ticker="RELIANCE.NS"):
+def indicator_example(cfg, s):
+    ticker = _example(cfg, "RELIANCE.NS")
     d, x = s["A"]["stocks"][ticker].iloc[-252:], s["B"]["raw"][ticker].iloc[-252:]
     fig, ax = plt.subplots(4, 1, figsize=(9, 7.6), sharex=True, height_ratios=[2.2, 1, 1, 1])
     ax[0].fill_between(x.index, x["BB_lower"], x["BB_upper"], color=BLUE, alpha=0.10, lw=0, label="Bollinger Bands (20, 2)")
@@ -388,9 +400,10 @@ def learning_curves(cfg, s):
 
 
 # --- Phase F ---------------------------------------------------------------------------------
-def acf_pacf(cfg, s, ticker="HDFCBANK.NS"):
+def acf_pacf(cfg, s):
     from statsmodels.tsa.stattools import acf, pacf
 
+    ticker = _example(cfg, "HDFCBANK.NS")
     d = s["A"]["stocks"][ticker]
     r = d.loc[d.index < cfg.first_validation, "log_return"].dropna()
     band = 1.96 / np.sqrt(len(r))
@@ -407,7 +420,8 @@ def acf_pacf(cfg, s, ticker="HDFCBANK.NS"):
     return _save(cfg, fig, "f_acf")
 
 
-def return_forecast(cfg, s, ticker="RELIANCE.NS"):
+def return_forecast(cfg, s):
+    ticker = _example(cfg, "RELIANCE.NS")
     r, v = s["F"]["returns"], s["F"]["volatility"]
     r = r[(r["Ticker"] == ticker) & (r["segment"] == "test")]
     v = v[(v["Ticker"] == ticker) & (v["segment"] == "test")].dropna(subset=["next_return"])
@@ -503,6 +517,39 @@ def weights(cfg, s):
 
 
 # --- Phase H ---------------------------------------------------------------------------------
+def workflow(cfg, s=None):
+    """The project on one page, for the guide: ten steps, three human gates, one supervisor."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    top = [("Phase A", "Data", "Download, check,\nclean"), ("Phase B", "Indicators", "35 features and\nthe UP/DOWN target"), ("Phase C", "Classifiers", "Eight models,\nwalk-forward"),
+           ("Phase D", "Explain", "Rank indicators,\nkeep eight"), ("Phase E", "Networks", "MLP, LSTM, GRU")]
+    low = [("", "Seal", "Save the final\nspecification"), ("Test", "Score once sealed", "Jun 2025 to\nNov 2026"), ("Phase F", "Forecasts", "Return and\nvolatility"),
+           ("Phase G", "Portfolios", "Five strategies,\nwith costs"), ("Phase H", "Recommend", "Three investor\nprofiles")]
+    fig, ax = plt.subplots(figsize=(9.6, 4.5))
+    ax.set(xlim=(0, 100), ylim=(0, 47))
+    ax.axis("off")
+    w, h, xs = 16, 11.5, [1 + 20.5 * i for i in range(5)]
+    for row, y, fill in ((top, 30, "#eaf3fe"), (low, 11, "#fef0e8")):
+        for x, (phase, name, text) in zip(xs, row):
+            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1", fc=fill, ec="none"))
+            ax.text(x + 1.2, y + h - 1.4, phase, fontsize=7.5, color=MUTED, va="top")
+            ax.text(x + 1.2, y + h - (3.7 if phase else 1.6), name, fontsize=9.5, fontweight="semibold", va="top")
+            ax.text(x + 1.2, y + 1.2, text, fontsize=8, color=INK, va="bottom", linespacing=1.25)
+        for a, b in zip(xs, xs[1:]):
+            ax.add_patch(FancyArrowPatch((a + w + 0.4, y + h / 2), (b - 0.4, y + h / 2), arrowstyle="-|>", mutation_scale=10, color=MUTED, lw=1.2))
+    ax.plot([xs[4] + w / 2] * 2 + [xs[0] + w / 2] * 2, [29.6, 26.2, 26.2, 25.4], color=MUTED, lw=1.2)
+    ax.add_patch(FancyArrowPatch((xs[0] + w / 2, 25.8), (xs[0] + w / 2, 22.9), arrowstyle="-|>", mutation_scale=10, color=MUTED, lw=1.2))
+    for x, y in ((xs[0], 41.5), (xs[0], 22.5), (xs[4], 22.5)):
+        ax.plot(x + w - 1.6, y - 1.9, "o", ms=8, color=ORANGE, mec="white", mew=1.2)
+    ax.text(xs[0], 44.6, "Uses data up to May 2025 to choose models", fontsize=8.5, color=MUTED)
+    ax.add_patch(FancyBboxPatch((xs[0], 2), xs[4] + w - xs[0], 5, boxstyle="round,pad=0,rounding_size=1", fc="#f1f1f1", ec="none"))
+    ax.text(xs[0] + 1.2, 4.5, "Phase I", fontsize=7.5, color=MUTED, va="center")
+    ax.text(xs[0] + 7.5, 4.5, "Agents run the same steps. A supervisor checks each result.", fontsize=8.8, va="center")
+    ax.plot(xs[3] + 3.4, 4.5, "o", ms=8, color=ORANGE, mec="white", mew=1.2)
+    ax.text(xs[3] + 5, 4.5, "A person decides here", fontsize=8.8, va="center")
+    return _save(cfg, fig, "workflow")
+
+
 SCORE_COLOURS = {"low_volatility": BLUE, "shallow_drawdown": ORANGE, "liquidity": AQUA, "momentum": YELLOW, "up_probability": MAGENTA, "forecast_return": GREEN}
 
 
@@ -529,7 +576,7 @@ def recommendation_scores(cfg, s):
 
 ALL = [prices, returns, rolling_volatility, volume, return_distribution, correlation, indicator_example, walk_forward_scheme, model_auc, confusion,
        economics, ranking, shap_summary, shap_cases, feature_correlation, compact_search, learning_curves, acf_pacf, return_forecast,
-       volatility_forecast, volatility_scores, equity_curves, weights, recommendation_scores]
+       volatility_forecast, volatility_scores, equity_curves, weights, recommendation_scores, workflow]
 
 
 def draw_all(cfg: Config, s: dict) -> list:

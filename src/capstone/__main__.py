@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--universe", help="comma-separated subset, for example RELIANCE,INFY,LT,NTPC")
     sub.add_parser("figures", help="redraw every figure from the saved run")
     sub.add_parser("report", help="rebuild the Word report from the saved run")
+    sub.add_parser("guide", help="rebuild the Word project guide from the saved run")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -90,7 +91,14 @@ def _report(cfg, a) -> int:
     return 0
 
 
-COMMANDS = {"run": _run, "agents": _agents, "approve": _approve, "recommend": _recommend, "figures": _figures, "report": _report}
+def _guide(cfg, a) -> int:
+    from . import guide, pipeline
+
+    print(guide.build(cfg, pipeline.load_state(cfg)))
+    return 0
+
+
+COMMANDS = {"run": _run, "agents": _agents, "approve": _approve, "recommend": _recommend, "figures": _figures, "report": _report, "guide": _guide}
 
 if __name__ == "__main__":
     raise SystemExit(main())

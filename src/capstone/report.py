@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pandas as pd
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -21,6 +23,7 @@ NAVY, GREY = RGBColor(0x17, 0x36, 0x5D), RGBColor(0x59, 0x59, 0x59)
 AUTHOR, PROGRAMME = "Dhruv Sharma", "PGPAT 2025, Batch II"
 TITLE = "From Indicators to Allocation"
 SUBTITLE = "A repeatable equity research process for ten NSE stocks"
+REPO = "https://github.com/dhruuvsharma/iiqf-capstone-pgpat2025"
 
 
 def pct(x: float, d: int = 1) -> str:
@@ -83,6 +86,30 @@ class Doc:
         if bold is not None:
             r.bold = bold
         return r
+
+    def link(self, p, url, size=None):
+        """A clickable web address."""
+        rid = self.d.part.relate_to(url, RT.HYPERLINK, is_external=True)
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("r:id"), rid)
+        r = self._run(p, url.replace("https://", ""), size, RGBColor(0x1B, 0x64, 0xBE))
+        r.underline = True
+        h.append(r._r)
+        p._p.append(h)
+
+    def code(self, lines: list[str]):
+        """Commands or program output in a shaded, fixed-width block."""
+        for i, line in enumerate(lines):
+            p = self.d.add_paragraph()
+            f = p.paragraph_format
+            f.space_before, f.space_after, f.line_spacing = Pt(4 if i == 0 else 0), Pt(8 if i == len(lines) - 1 else 0), 1.0
+            f.left_indent, f.keep_with_next, f.keep_together = Cm(0.2), i < len(lines) - 1, True
+            r = self._run(p, line or " ", 9)
+            r.font.name = "Consolas"
+            shade = OxmlElement("w:shd")
+            for k, v in (("val", "clear"), ("color", "auto"), ("fill", "F1F3F5")):
+                shade.set(qn(f"w:{k}"), v)
+            p._p.get_or_add_pPr().append(shade)
 
     def _rich(self, p, text, size=None):
         for i, part in enumerate(re.split(r"\*\*(.+?)\*\*", text)):
@@ -178,7 +205,7 @@ class Doc:
         c = self.d.add_paragraph(style="Caption")
         self._rich(c, f"**Figure {self.figures}.** {caption}")
 
-    def title(self, date: str):
+    def title(self, date: str, title: str = TITLE, subtitle: str = SUBTITLE):
         for text, size, colour, after in (("INDIAN INSTITUTE OF QUANTITATIVE FINANCE", 11, GREY, 2), ("Capstone Project", 11, GREY, 16)):
             p = self.d.add_paragraph()
             p.paragraph_format.space_after = Pt(after)
@@ -188,14 +215,19 @@ class Doc:
         ppr = p._p.get_or_add_pPr()
         for e in ppr.findall(qn("w:pBdr")):
             ppr.remove(e)
-        r = self._run(p, TITLE, 28, NAVY, True)
+        r = self._run(p, title, 28, NAVY, True)
         r.font.name = "Calibri"
         p = self.d.add_paragraph()
-        self._run(p, SUBTITLE, 14, GREY)
+        self._run(p, subtitle, 14, GREY)
+        p = self.d.add_paragraph()
+        p.paragraph_format.space_after = Pt(2)
+        self._run(p, f"{AUTHOR}  |  {PROGRAMME}  |  {date}", 11)
         p = self.d.add_paragraph()
         p.paragraph_format.space_after = Pt(14)
-        self._run(p, f"{AUTHOR}  |  {PROGRAMME}  |  {date}", 11)
-        self.d.core_properties.title, self.d.core_properties.author = f"{TITLE}: {SUBTITLE}", AUTHOR
+        self.link(p, REPO, 10)
+        self.d.core_properties.title, self.d.core_properties.author = f"{title}: {subtitle}", AUTHOR
+        self.d.core_properties.created = self.d.core_properties.modified = dt.datetime.now()
+        self.d.core_properties.comments = ""
         self.d.core_properties.subject = "IIQF Capstone Project, PGPAT 2025 Batch II"
 
 
@@ -623,7 +655,7 @@ def limits(doc, cfg, s):
 
 def reproduce(doc, cfg, s):
     doc.h1("How to reproduce")
-    doc.p("The repository contains the code, the data snapshot, the tests, every result table and an executed notebook. All settings are in config.yaml. With the snapshot and the fixed seed, a full run takes about ten minutes on a laptop and gives the same results.", keep=True)
+    doc.p("The public repository (address on the first page) contains the code, the data snapshot, the tests, every result table and an executed notebook. All settings are in config.yaml. With the snapshot and the fixed seed, a full run takes about ten minutes on a laptop and gives the same results.", keep=True)
     rows = [["python -m capstone run", "All phases, A to H, and the figures"], ["python -m capstone run --refresh", "The same with a new download from Yahoo Finance"], ["python -m capstone agents --interactive", "The agent workflow with human gates"],
             ["python -m capstone recommend --profile balanced --max-drawdown 20", "A recommendation for one investor"], ["python -m capstone approve --name \"...\"", "Sign and release the draft"], ["pytest", "The tests, including the look-ahead checks"]]
     doc.table(["Command", "What it does"], rows, [9.4, 7.2], "Commands.", left=2)

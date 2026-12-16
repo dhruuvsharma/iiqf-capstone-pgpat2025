@@ -4,6 +4,7 @@
 
 One repeatable process that takes six years of daily data for ten NSE stocks and answers five questions: will the market rise next session, which indicators matter, what do forecasts say about return and risk, how should capital be spread, and which stocks suit which investor.
 
+- **Guide, how it works and how to use it:** [`reports/Project_Guide.pdf`](reports/Project_Guide.pdf)
 - **Report:** [`reports/Capstone_Report.pdf`](reports/Capstone_Report.pdf) ([Word](reports/Capstone_Report.docx))
 - **Notebook, executed:** [`notebooks/Capstone.ipynb`](notebooks/Capstone.ipynb)
 - **Brief:** nine phases, A to I. All are covered, including the optional agent workflow.
@@ -24,11 +25,11 @@ Trading the daily signal would have **lost 7.3% a year after costs**, against a 
 
 ## Run it
 
-Python 3.12 or later.
+Tested with Python 3.12.
 
 ```bash
 python -m venv .venv
-.venv/Scripts/activate          # Windows; on Linux or macOS: source .venv/bin/activate
+.venv\Scripts\activate          # Windows; on Linux or macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e . --no-deps
 python -m capstone run          # phases A to H and all figures, about ten minutes
@@ -43,10 +44,10 @@ The saved Yahoo Finance snapshot and a fixed seed make the results repeatable. O
 | `python -m capstone recommend --profile growth --universe RELIANCE,LT,NTPC,INFY` | The same for a chosen set of stocks |
 | `python -m capstone agents --interactive` | Runs the phases as agents and stops at three human gates |
 | `python -m capstone approve --name "Your Name"` | Signs and releases the draft recommendation |
-| `python -m capstone report` | Rebuilds the Word report |
+| `python -m capstone report`, `guide` | Rebuild the Word report or the guide |
 | `pytest` | Runs the tests |
 
-`recommend`, `figures` and `report` need a completed `run` or `agents` first.
+`recommend`, `figures`, `report` and `guide` need a completed `run` or `agents` first.
 
 ## Where things are
 
@@ -78,7 +79,7 @@ The saved Yahoo Finance snapshot and a fixed seed make the results repeatable. O
 
 ## Data note
 
-Prices come from Yahoo Finance and are for study only. Check Yahoo's terms before sharing the files in `data/raw` publicly.
+The prices in `data/raw` come from Yahoo Finance and are included only so that this coursework can be checked. They are Yahoo's data, not covered by any permission from this project. For any other use, download them yourself with `--refresh` and follow Yahoo's terms.
 
 ## Disclaimer
 
