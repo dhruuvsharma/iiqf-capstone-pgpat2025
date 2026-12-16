@@ -1,0 +1,36 @@
+indicator,rank,permutation_auc_drop,permutation_folds_positive,mean_abs_shap,l1_coef,l1_kept_folds,rfe_rank,importance_score,shap_direction,reading,cluster,family,business_meaning
+nifty_ret5,1,0.00184535,3,0.0389161,0.0201358,4,15,87.1429,0.778945,Higher value raises P(UP),8,Market context,The whole market's move this week
+roc10,2,0.000409576,2,0.0232212,-0.0374512,4,5.25,85,-0.845603,Higher value lowers P(UP),3,Momentum,Speed of the move over two weeks
+open_to_close,3,0.00312399,3,0.0319005,-0.0107449,2,18,80,-0.939861,Higher value lowers P(UP),10,Return and risk,Buying or selling pressure during the session
+px_to_sma50,4,-6.30826e-05,1,0.018634,-0.0325905,4,1,79.2857,-0.87355,Higher value lowers P(UP),5,Trend,Medium-term trend: above zero is an uptrend
+vix,5,0.00501017,3,0.0554289,0,0,16.25,73.5714,-0.553581,Higher value lowers P(UP),15,Market context,Expected market volatility from option prices
+ret20,6,0.00130838,2,0.0188239,0,0,8.75,69.6429,0.867479,Higher value raises P(UP),5,Return and risk,One-month momentum
+gap,7,0.00098212,4,0.017361,0.000393339,1,23.25,63.5714,0.705027,Higher value raises P(UP),12,Return and risk,Overnight news
+px_to_sma10,8,0.000500449,3,0.0124134,0,0,5.25,63.2143,-0.816848,Higher value lowers P(UP),3,Trend,Distance from the two-week average; stretched prices tend to snap back
+px_to_sma20,9,0.000612307,2,0.0135092,0,0,9.25,62.5,-0.535273,Higher value lowers P(UP),3,Trend,Distance from the one-month average
+nifty_ret1,10,0.0121559,3,0.0789884,0,0,28,62.5,0.634733,Higher value raises P(UP),11,Market context,The whole market's move today
+mdd60,11,-5.46947e-05,2,0.00798462,-0.00869663,3,13,60.7143,-0.495415,Higher value lowers P(UP),16,Return and risk,Depth of the recent fall (0 means none); deep falls can rebound
+ema12_to_ema26,12,0.000209948,3,0.0174851,0,0,16.25,57.8571,-0.798759,Higher value lowers P(UP),5,Trend,Fast average pulling away from the slow one means the trend is gaining speed
+vix_change5,13,-0.00229233,3,0.0313062,-0.00707581,2,17,56.0714,-0.487308,Higher value lowers P(UP),9,Market context,Fear rising or falling
+px_to_sma200,14,-0.00106629,2,0.0229161,-0.0109592,2,18.25,55.7143,-0.718948,Higher value lowers P(UP),4,Trend,The classic bull/bear dividing line
+adx14,15,0.00194997,4,0.0127324,0,0,24.25,53.2143,-0.176303,No single direction,18,Trend,"Strength of a trend, whatever its direction"
+volume_change,16,-0.000291856,2,0.0353717,-0.000193422,1,27.75,52.8571,-0.449572,Higher value lowers P(UP),2,Volume,Day-on-day change in participation
+macd_hist_pct,17,0.00115272,4,0.00681215,0,0,15.5,52.5,0.0297301,No single direction,3,Trend,Whether momentum is building or fading
+atr_pct,18,0.00140833,4,0.00937443,0,0,22,51.7857,-0.591991,Higher value lowers P(UP),13,Volatility,Typical daily range including gaps
+rel_strength20,19,-0.000247078,2,0.00470709,-0.00175109,2,13.5,51.4286,-0.732058,Higher value lowers P(UP),7,Market context,Leading or lagging the market
+px_to_sma100,20,-0.000535546,2,0.0145602,-0.00518107,2,23.75,50,-0.784968,Higher value lowers P(UP),4,Trend,Slower trend filter
+mfi14,21,0.000803138,3,0.00820191,0,0,17,49.2857,0.576106,Higher value raises P(UP),6,Volume,RSI weighted by volume
+bb_position,22,2.35066e-05,2,0.00389073,0,0,5.25,48.2143,0.569229,Higher value raises P(UP),3,Volatility,Position inside the Bollinger Bands
+di_spread14,23,-0.000624698,2,0.00874098,0,0,6,45.3571,0.687879,Higher value raises P(UP),5,Trend,Direction of the trend that ADX measures
+ret1,24,0.000495553,2,0.0129282,0,0,28.5,43.2143,-0.750237,Higher value lowers P(UP),10,Return and risk,One-day reversal or continuation
+ret5,25,-0.000295786,1,0.00363909,0,0,7.5,39.6429,0.639897,Higher value raises P(UP),3,Return and risk,One-week move
+stoch_k,26,0.000197063,3,0.00650284,0,0,21.5,39.6429,0.199008,No single direction,3,Momentum,Where the close sits in its recent range
+vol_ratio_20_60,27,-0.000160353,1,0.0083209,0,0,26.5,34.6429,-0.558006,Higher value lowers P(UP),17,Return and risk,Volatility rising or falling against its own norm
+obv_flow20,28,9.55008e-05,1,0.00514881,0,0,27.5,32.5,-0.166424,No single direction,5,Volume,Net share of volume on up days: accumulation or distribution
+macd_signal_pct,29,-0.000617236,1,0.0113538,0,0,25.75,32.5,-0.740005,Higher value lowers P(UP),5,Trend,"Smoothed MACD, the trend's recent average pace"
+rsi14,30,-0.000323625,1,0.00288194,0,0,16.5,31.4286,-0.762389,Higher value lowers P(UP),5,Momentum,"Overbought above 70, oversold below 30"
+bb_width,31,-0.000544715,1,0.00745157,0,0,22.25,30.3571,0.633099,Higher value raises P(UP),14,Volatility,"Narrow bands mark a quiet market, often before a large move"
+std20,32,-0.000649439,0,0.00468567,0,0,16.5,30,-0.250646,No single direction,13,Volatility,Recent realised volatility
+volume_ratio20,33,-0.000276976,1,0.00872319,0,0,30,28.2143,0.816558,Higher value raises P(UP),1,Volume,Unusual participation today
+williams_r,34,-0.000663854,1,0.00967164,0,0,29.25,24.6429,-0.391412,Higher value lowers P(UP),3,Momentum,Unsmoothed position in the range; near 0 is overbought
+stoch_d,35,-0.000224142,3,0.00284841,0,0,28.75,21.7857,-0.367816,Higher value lowers P(UP),3,Momentum,"Smoothed %K, used as its signal line"

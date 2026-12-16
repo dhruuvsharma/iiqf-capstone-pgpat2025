@@ -1,0 +1,11 @@
+network,kind,cv_auc_all_sessions,cv_auc_sd,cv_auc_common_sessions,parameters
+"MLP 16, dropout 0.2",MLP,0.501234,0.0212297,0.511146,321
+"MLP 16, dropout 0.5",MLP,0.50171,0.0205044,0.514003,321
+"MLP 32x16, dropout 0.2",MLP,0.512131,0.0288624,0.526834,1153
+"MLP 32x16, dropout 0.5",MLP,0.510414,0.0262555,0.522074,1153
+"LSTM 16, dropout 0.3, 20 sessions",LSTM,0.495639,0.0154151,0.508358,1691
+"LSTM 16, dropout 0.3, 40 sessions",LSTM,0.496112,0.025085,0.500667,1691
+"LSTM 16, dropout 0.3, 60 sessions",LSTM,0.500413,0.0214241,0.500413,1691
+"GRU 16, dropout 0.3, 20 sessions",GRU,0.512138,0.0172569,0.524761,1275
+"GRU 16, dropout 0.3, 40 sessions",GRU,0.515712,0.0153028,0.523104,1275
+"GRU 16, dropout 0.3, 60 sessions",GRU,0.521422,0.0151657,0.521422,1275

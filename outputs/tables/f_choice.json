@@ -1,0 +1,22 @@
+{
+  "volatility_model": "GRU",
+  "chosen_on": "QLIKE, validation segment",
+  "exogenous": [
+    "nifty_ret5",
+    "roc10",
+    "open_to_close",
+    "px_to_sma50"
+  ],
+  "arima_orders": {
+    "RELIANCE.NS": "(1, 0, 2)",
+    "HDFCBANK.NS": "(1, 0, 2)",
+    "INFY.NS": "(1, 0, 1)",
+    "HINDUNILVR.NS": "(0, 0, 2)",
+    "LT.NS": "(2, 0, 2)",
+    "SUNPHARMA.NS": "(2, 0, 2)",
+    "BHARTIARTL.NS": "(0, 0, 2)",
+    "MARUTI.NS": "(2, 0, 1)",
+    "NTPC.NS": "(0, 0, 0)",
+    "TATASTEEL.NS": "(2, 0, 2)"
+  }
+}

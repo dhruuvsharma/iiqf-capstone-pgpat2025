@@ -1,0 +1,35 @@
+{
+  "champion": "XGBoost",
+  "params": {
+    "Majority class": {},
+    "Logistic regression": {
+      "C": 1.0
+    },
+    "Decision tree": {
+      "max_depth": 3,
+      "min_samples_leaf": 200
+    },
+    "Random forest": {
+      "max_depth": 5,
+      "min_samples_leaf": 50
+    },
+    "Gradient boosting": {
+      "max_depth": 2,
+      "n_estimators": 60
+    },
+    "HistGradientBoosting": {
+      "max_leaf_nodes": 8,
+      "max_iter": 60,
+      "l2_regularization": 10.0
+    },
+    "XGBoost": {
+      "max_depth": 2,
+      "n_estimators": 200
+    },
+    "LightGBM": {
+      "num_leaves": 4,
+      "n_estimators": 200
+    }
+  },
+  "chosen_on": "mean walk-forward ROC-AUC, development period only"
+}

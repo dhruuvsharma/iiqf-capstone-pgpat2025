@@ -1,0 +1,102 @@
+# Every assumption in the project lives here. Nothing below is tuned on the test period.
+universe:
+  exchange: NSE
+  currency: INR
+  rule: >-
+    Ten large, liquid NIFTY 50 constituents that were already in the index when the window
+    opened (December 2020), one from each of ten different sectors.
+  tickers:
+    RELIANCE.NS:   {name: Reliance Industries, sector: Energy}
+    HDFCBANK.NS:   {name: HDFC Bank, sector: Banking}
+    INFY.NS:       {name: Infosys, sector: Information Technology}
+    HINDUNILVR.NS: {name: Hindustan Unilever, sector: Consumer Staples}
+    LT.NS:         {name: Larsen & Toubro, sector: Construction}
+    SUNPHARMA.NS:  {name: Sun Pharmaceutical, sector: Healthcare}
+    BHARTIARTL.NS: {name: Bharti Airtel, sector: Telecom}
+    MARUTI.NS:     {name: Maruti Suzuki, sector: Automobiles}
+    NTPC.NS:       {name: NTPC, sector: Power}
+    TATASTEEL.NS:  {name: Tata Steel, sector: Metals}
+
+benchmark:
+  index: ^NSEI          # NIFTY 50 price index (excludes dividends)
+  investable: NIFTYBEES.NS   # NIFTY 50 ETF, reinvests dividends: the fairer comparison
+  vix: ^INDIAVIX
+
+window:
+  start: "2020-12-01"
+  end: "2026-11-30"     # inclusive: exactly six years
+
+splits:
+  first_validation: "2023-06-01"   # walk-forward validation starts here
+  test_start: "2025-06-01"         # untouched until the specification is frozen
+  validation_folds: 4              # expanding window, about six months each
+
+seed: 42
+
+classification:
+  threshold: 0.5
+  bootstrap_draws: 2000
+  bootstrap_block_days: 10
+
+costs:
+  # NSE delivery equity, per side, on traded value. STT 10 bps, stamp duty 1.5 bps on buys,
+  # exchange/SEBI/GST under 1 bp, rounded up.
+  statutory_bps: 12
+  slippage_bps: 5
+  # Excluded: capital-gains tax and market impact.
+
+forecast:
+  refit_every: 21       # sessions between re-estimations
+  horizon_vol: 21       # sessions, about one month: the portfolio holding period
+  min_train: 400
+  interval: 0.95
+  ewma_lambda: 0.94
+
+portfolio:
+  initial_capital: 1000000      # INR 10 lakh
+  max_weight: 0.20
+  lookback: 252                 # sessions used for mean and covariance
+  risk_free: 0.06               # annual; Indian 91-day T-bill, rounded
+  execution_lag: 1              # decide on close t, trade at close t+1
+  mean_shrinkage: 0.5           # historical mean pulled half-way to the cross-section mean
+  assumed_ic: 0.03              # skill credited to the classifier's cross-sectional signal
+  signal_window: 5              # sessions of P(UP) averaged into that signal
+
+recommendation:
+  min_adv_crore: 100            # median traded value, INR crore per day
+  liquidity_window: 63
+  max_data_gap_share: 0.01      # missing or placeholder sessions in the last year
+  drawdown_window: 252
+  neutral_band: 0.02            # P(UP) within 2 points of 50% is treated as no view
+  drawdown_confidence: 0.95     # share of simulated paths that must stay inside the limit
+  simulations: 4000
+  # Score weights sum to 1. The return and direction models carry little weight on purpose: Phases C
+  # to F show that their skill is small, while volatility, drawdown and liquidity are measurable.
+  profiles:
+    conservative:
+      horizon_months: 12
+      max_drawdown: 0.15        # for the whole portfolio; met by holding cash
+      vol_cap: 0.28             # per stock
+      stock_drawdown_cap: 0.30  # per stock, over one year
+      max_weight: 0.20
+      names: 6
+      momentum_sessions: 252
+      score_weights: {low_volatility: 0.35, shallow_drawdown: 0.25, liquidity: 0.15, momentum: 0.10, up_probability: 0.10, forecast_return: 0.05}
+    balanced:
+      horizon_months: 6
+      max_drawdown: 0.20
+      vol_cap: 0.35
+      stock_drawdown_cap: 0.35
+      max_weight: 0.25
+      names: 5
+      momentum_sessions: 126
+      score_weights: {low_volatility: 0.22, shallow_drawdown: 0.15, liquidity: 0.13, momentum: 0.25, up_probability: 0.15, forecast_return: 0.10}
+    growth:
+      horizon_months: 3
+      max_drawdown: 0.30
+      vol_cap: 0.50
+      stock_drawdown_cap: 0.45
+      max_weight: 0.30
+      names: 4
+      momentum_sessions: 63
+      score_weights: {low_volatility: 0.05, shallow_drawdown: 0.05, liquidity: 0.10, momentum: 0.45, up_probability: 0.20, forecast_return: 0.15}

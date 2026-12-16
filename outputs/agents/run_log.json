@@ -1,0 +1,322 @@
+{
+  "status": "DRAFT, PENDING HUMAN REVIEW",
+  "decisions": [
+    {
+      "gate": "Accept the data",
+      "decision": "not reviewed (unattended run)",
+      "by": "nobody",
+      "at": "2026-12-16 09:59"
+    },
+    {
+      "gate": "Open the test period",
+      "decision": "not reviewed (unattended run)",
+      "by": "nobody",
+      "at": "2026-12-16 10:04"
+    },
+    {
+      "gate": "Release the recommendation",
+      "decision": "not reviewed (unattended run)",
+      "by": "nobody",
+      "at": "2026-12-16 10:08"
+    }
+  ],
+  "results": [
+    {
+      "agent": "Data Acquisition Agent",
+      "task": "download, check and clean",
+      "status": "WARN",
+      "seconds": 0.3,
+      "summary": "10 stocks, 14800 clean rows, 2 sessions removed",
+      "checks": [
+        {
+          "name": "approved tickers only",
+          "level": "OK",
+          "detail": "RELIANCE, HDFCBANK, INFY, HINDUNILVR, LT, SUNPHARMA, BHARTIARTL, MARUTI, NTPC, TATASTEEL"
+        },
+        {
+          "name": "full six-year coverage",
+          "level": "OK",
+          "detail": "most sessions missing for one stock: 0"
+        },
+        {
+          "name": "no duplicates or broken bars",
+          "level": "OK",
+          "detail": "duplicate dates, inconsistent bars, non-positive prices"
+        },
+        {
+          "name": "data reach the end date",
+          "level": "OK",
+          "detail": "last session 2026-11-30"
+        },
+        {
+          "name": "no feed failures",
+          "level": "WARN",
+          "detail": "1 session(s) where NSE traded but Yahoo had no bar"
+        }
+      ]
+    },
+    {
+      "agent": "Indicator Engineering Agent",
+      "task": "build features and splits",
+      "status": "OK",
+      "seconds": 0.9,
+      "summary": "35 features, 12810 rows after a 1990-row warm-up",
+      "checks": [
+        {
+          "name": "no blanks or infinities",
+          "level": "OK",
+          "detail": "all features finite"
+        },
+        {
+          "name": "outcome is later than the features",
+          "level": "OK",
+          "detail": "target date after feature date on every row"
+        },
+        {
+          "name": "development ends before the test",
+          "level": "OK",
+          "detail": "2025-05-30 < 2025-06-02"
+        },
+        {
+          "name": "every feature is documented",
+          "level": "OK",
+          "detail": "formula, look-back and intuition recorded"
+        }
+      ]
+    },
+    {
+      "agent": "Market Prediction Agent",
+      "task": "compare classifiers on development data",
+      "status": "OK",
+      "seconds": 32.9,
+      "summary": "best of 7 models is XGBoost, walk-forward ROC-AUC 0.532",
+      "checks": [
+        {
+          "name": "beats a coin toss in validation",
+          "level": "OK",
+          "detail": "0.532"
+        },
+        {
+          "name": "not suspiciously good",
+          "level": "OK",
+          "detail": "an AUC above 0.60 on next-day direction would point to leakage"
+        }
+      ]
+    },
+    {
+      "agent": "Explainability Agent",
+      "task": "rank indicators and pick the compact set",
+      "status": "OK",
+      "seconds": 29.7,
+      "summary": "8 indicators kept: nifty_ret5, roc10, open_to_close, px_to_sma50, vix, gap, nifty_ret1, mdd60",
+      "checks": [
+        {
+          "name": "one indicator per correlated group",
+          "level": "OK",
+          "detail": "no two selected indicators share a cluster"
+        },
+        {
+          "name": "ranking is stable over time",
+          "level": "OK",
+          "detail": "mean rank correlation between folds 0.70"
+        },
+        {
+          "name": "no causal language",
+          "level": "OK",
+          "detail": "explanations describe association only"
+        }
+      ]
+    },
+    {
+      "agent": "Market Prediction Agent",
+      "task": "choose networks and seal the specification",
+      "status": "WARN",
+      "seconds": 200.0,
+      "summary": "10 networks tried, best walk-forward ROC-AUC 0.521",
+      "checks": [
+        {
+          "name": "improves on the conventional model",
+          "level": "WARN",
+          "detail": "network 0.521 against 0.532"
+        }
+      ]
+    },
+    {
+      "agent": "Market Prediction Agent",
+      "task": "score the sealed specification on the test period",
+      "status": "WARN",
+      "seconds": 40.3,
+      "summary": "XGBoost (compact): test ROC-AUC 0.526 (95% interval 0.505 to 0.545)",
+      "checks": [
+        {
+          "name": "sealed specification was used",
+          "level": "OK",
+          "detail": "fingerprint 85eb10b90581d560"
+        },
+        {
+          "name": "probabilities are valid",
+          "level": "OK",
+          "detail": "range 0.311 to 0.690"
+        },
+        {
+          "name": "skill is distinguishable from chance",
+          "level": "OK",
+          "detail": "lower end of the interval against 0.5"
+        },
+        {
+          "name": "profitable after costs",
+          "level": "WARN",
+          "detail": "net -7.3% a year against 1.5% for holding"
+        }
+      ]
+    },
+    {
+      "agent": "Forecasting Agent",
+      "task": "forecast returns and volatility",
+      "status": "WARN",
+      "seconds": 162.5,
+      "summary": "volatility model GRU; latest forecasts 22% to 29% a year",
+      "checks": [
+        {
+          "name": "forecasts exist for the as-of date",
+          "level": "OK",
+          "detail": "10 stocks at 2026-11-30"
+        },
+        {
+          "name": "volatility in a sane range",
+          "level": "OK",
+          "detail": "between 5% and 100% a year"
+        },
+        {
+          "name": "interval coverage is honest",
+          "level": "OK",
+          "detail": "95% interval held 95.1% of test returns"
+        },
+        {
+          "name": "return forecast beats zero",
+          "level": "WARN",
+          "detail": "ARIMA and SARIMAX against a forecast of zero"
+        },
+        {
+          "name": "volatility models agree",
+          "level": "OK",
+          "detail": "largest gap to GARCH 27% (TATASTEEL)"
+        }
+      ]
+    },
+    {
+      "agent": "Portfolio Agent",
+      "task": "allocate and back-test",
+      "status": "OK",
+      "seconds": 28.6,
+      "summary": "5 strategies, 42 rebalances",
+      "checks": [
+        {
+          "name": "weights sum to one",
+          "level": "OK",
+          "detail": "every strategy, every date"
+        },
+        {
+          "name": "long-only and capped",
+          "level": "OK",
+          "detail": "between 0 and 20%"
+        },
+        {
+          "name": "trades follow decisions",
+          "level": "OK",
+          "detail": "executed at least one session later"
+        },
+        {
+          "name": "costs were charged",
+          "level": "OK",
+          "detail": "Rs 95,231 across all strategies"
+        },
+        {
+          "name": "model-informed portfolio beat equal weight",
+          "level": "OK",
+          "detail": "test Sharpe 0.09 against -0.05"
+        }
+      ]
+    },
+    {
+      "agent": "Recommendation Agent",
+      "task": "rank stocks for three investor profiles",
+      "status": "WARN",
+      "seconds": 2.3,
+      "summary": "conservative: 6 stocks, 55% cash; balanced: 5 stocks, 10% cash; growth: 4 stocks, 0% cash",
+      "checks": [
+        {
+          "name": "conservative: weights and cash add up",
+          "level": "OK",
+          "detail": "45% invested, largest position 9%"
+        },
+        {
+          "name": "conservative: excluded stocks get nothing",
+          "level": "OK",
+          "detail": "3 excluded"
+        },
+        {
+          "name": "conservative: simulated drawdown inside the limit",
+          "level": "OK",
+          "detail": "13.8% against 15%"
+        },
+        {
+          "name": "conservative: every stock has a reason",
+          "level": "OK",
+          "detail": "reason and disclaimer attached"
+        },
+        {
+          "name": "balanced: weights and cash add up",
+          "level": "OK",
+          "detail": "90% invested, largest position 22%"
+        },
+        {
+          "name": "balanced: excluded stocks get nothing",
+          "level": "OK",
+          "detail": "1 excluded"
+        },
+        {
+          "name": "balanced: simulated drawdown inside the limit",
+          "level": "OK",
+          "detail": "19.9% against 20%"
+        },
+        {
+          "name": "balanced: every stock has a reason",
+          "level": "OK",
+          "detail": "reason and disclaimer attached"
+        },
+        {
+          "name": "growth: weights and cash add up",
+          "level": "OK",
+          "detail": "100% invested, largest position 27%"
+        },
+        {
+          "name": "growth: excluded stocks get nothing",
+          "level": "OK",
+          "detail": "0 excluded"
+        },
+        {
+          "name": "growth: simulated drawdown inside the limit",
+          "level": "OK",
+          "detail": "16.9% against 30%"
+        },
+        {
+          "name": "growth: every stock has a reason",
+          "level": "OK",
+          "detail": "reason and disclaimer attached"
+        },
+        {
+          "name": "included stocks have no double-negative signal",
+          "level": "OK",
+          "detail": "none has both a DOWN lean and a negative return forecast"
+        },
+        {
+          "name": "score has ranked stocks usefully",
+          "level": "WARN",
+          "detail": "balanced IC +0.06, conservative IC +0.02, growth IC -0.01"
+        }
+      ]
+    }
+  ],
+  "outputs_sha": "c0246081d9df98a2"
+}

@@ -1,0 +1,19 @@
+segment,strategy,versus,sharpe_difference,low,high,share_of_draws_above_zero
+validation,Minimum variance,Equal weight,0.124721,-0.431072,0.635751,0.6744
+validation,Maximum Sharpe,Equal weight,0.250111,-0.365064,0.911375,0.7876
+validation,Forecast min variance,Equal weight,0.0503518,-0.479534,0.539132,0.572
+validation,Model-informed Sharpe,Equal weight,0.250548,-0.321265,0.875283,0.7998
+validation,NIFTY 50 ETF,Equal weight,-0.30644,-0.857362,0.218998,0.1328
+validation,NIFTY 50 index,Equal weight,-0.480112,-0.997743,-0.00605024,0.0224
+test,Minimum variance,Equal weight,-0.300112,-0.774322,0.19529,0.1192
+test,Maximum Sharpe,Equal weight,-0.121033,-0.648468,0.4097,0.3642
+test,Forecast min variance,Equal weight,-0.361282,-0.875257,0.148506,0.087
+test,Model-informed Sharpe,Equal weight,0.141857,-0.26201,0.560062,0.7808
+test,NIFTY 50 ETF,Equal weight,-0.0281481,-0.596231,0.525506,0.4676
+test,NIFTY 50 index,Equal weight,-0.0568536,-0.586813,0.432879,0.428
+full,Minimum variance,Equal weight,-0.0951075,-0.463246,0.276789,0.316
+full,Maximum Sharpe,Equal weight,0.0663413,-0.338088,0.503551,0.6344
+full,Forecast min variance,Equal weight,-0.168919,-0.548201,0.202578,0.194
+full,Model-informed Sharpe,Equal weight,0.170888,-0.193579,0.561873,0.821
+full,NIFTY 50 ETF,Equal weight,-0.218325,-0.610753,0.171815,0.1394
+full,NIFTY 50 index,Equal weight,-0.315695,-0.688961,0.0377794,0.04

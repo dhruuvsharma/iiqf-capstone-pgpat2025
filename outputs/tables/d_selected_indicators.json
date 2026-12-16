@@ -1,0 +1,12 @@
+{
+  "selected_indicators": [
+    "nifty_ret5",
+    "roc10",
+    "open_to_close",
+    "px_to_sma50",
+    "vix",
+    "gap",
+    "nifty_ret1",
+    "mdd60"
+  ]
+}

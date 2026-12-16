@@ -1,0 +1,19 @@
+group,mean,sd,folds_positive
+nifty_ret1,0.0119442,0.0186041,3
+px_to_sma10 + px_to_sma20 + macd_hist_pct + roc10 + stoch_k + stoch_d + williams_r + bb_position + ret5,0.00516564,0.00424862,4
+vix,0.00502536,0.00566269,3
+ret1 + open_to_close,0.00463823,0.00249242,4
+adx14,0.00185406,0.001497,4
+nifty_ret5,0.00115495,0.00743117,2
+gap,0.00115446,0.00088431,4
+mfi14,0.00112946,0.00157775,4
+atr_pct + std20,0.00092377,0.00258604,2
+px_to_sma50 + ema12_to_ema26 + macd_signal_pct + di_spread14 + rsi14 + obv_flow20 + ret20,0.000676407,0.00125513,2
+volume_ratio20,5.50944e-05,0.000598089,2
+mdd60,1.29305e-06,0.000757238,2
+rel_strength20,-0.000194932,0.000540153,2
+vol_ratio_20_60,-0.000376644,0.000641881,1
+volume_change,-0.000449845,0.00506203,2
+bb_width,-0.000463808,0.00126733,1
+px_to_sma100 + px_to_sma200,-0.00176038,0.00388136,2
+vix_change5,-0.00301552,0.00605159,1

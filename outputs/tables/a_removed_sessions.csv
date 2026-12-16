@@ -1,0 +1,3 @@
+date,stocks_affected,index_traded,diagnosis,action
+2025-03-18,10,True,"NSE open, Yahoo bar missing",session removed for every stock
+2026-01-15,10,False,"Not a trading day, Yahoo filled it",session removed for every stock

@@ -1,0 +1,36 @@
+feature,family,lookback,formula,intuition
+px_to_sma10,Trend,10,Close / SMA(10) - 1,Distance from the two-week average; stretched prices tend to snap back
+px_to_sma20,Trend,20,Close / SMA(20) - 1,Distance from the one-month average
+px_to_sma50,Trend,50,Close / SMA(50) - 1,Medium-term trend: above zero is an uptrend
+px_to_sma100,Trend,100,Close / SMA(100) - 1,Slower trend filter
+px_to_sma200,Trend,200,Close / SMA(200) - 1,The classic bull/bear dividing line
+ema12_to_ema26,Trend,"12, 26",EMA(12) / EMA(26) - 1  (MACD as a share of price),Fast average pulling away from the slow one means the trend is gaining speed
+macd_signal_pct,Trend,"12, 26, 9",EMA(9) of MACD / Close,"Smoothed MACD, the trend's recent average pace"
+macd_hist_pct,Trend,"12, 26, 9",(MACD - signal) / Close,Whether momentum is building or fading
+adx14,Trend,14,Wilder average of |+DI - -DI| / (+DI + -DI),"Strength of a trend, whatever its direction"
+di_spread14,Trend,14,+DI(14) - -DI(14),Direction of the trend that ADX measures
+rsi14,Momentum,14,"100 - 100 / (1 + average gain / average loss), Wilder","Overbought above 70, oversold below 30"
+roc10,Momentum,10,Close / Close(t-10) - 1,Speed of the move over two weeks
+stoch_k,Momentum,"14, 3",3-day mean of (Close - low14) / (high14 - low14),Where the close sits in its recent range
+stoch_d,Momentum,"14, 3, 3",3-day mean of %K,"Smoothed %K, used as its signal line"
+williams_r,Momentum,14,-100 x (high14 - Close) / (high14 - low14),Unsmoothed position in the range; near 0 is overbought
+bb_position,Volatility,"20, 2 sd",(Close - lower) / (upper - lower),Position inside the Bollinger Bands
+bb_width,Volatility,"20, 2 sd",(upper - lower) / middle,"Narrow bands mark a quiet market, often before a large move"
+atr_pct,Volatility,14,Wilder ATR(14) / Close,Typical daily range including gaps
+std20,Volatility,20,Standard deviation of daily returns,Recent realised volatility
+obv_flow20,Volume,20,Change in OBV over 20 days / 20-day volume,Net share of volume on up days: accumulation or distribution
+volume_ratio20,Volume,20,ln(Volume / 20-day mean volume),Unusual participation today
+volume_change,Volume,1,ln(Volume / Volume(t-1)),Day-on-day change in participation
+mfi14,Volume,14,Positive money flow / total money flow x 100,RSI weighted by volume
+ret1,Return and risk,1,Close / Close(t-1) - 1,One-day reversal or continuation
+ret5,Return and risk,5,Close / Close(t-5) - 1,One-week move
+ret20,Return and risk,20,Close / Close(t-20) - 1,One-month momentum
+vol_ratio_20_60,Return and risk,"20, 60",20-day volatility / 60-day volatility,Volatility rising or falling against its own norm
+mdd60,Return and risk,60,Worst fall from a peak in 60 days,Depth of the recent fall (0 means none); deep falls can rebound
+gap,Return and risk,1,Open / Close(t-1) - 1,Overnight news
+open_to_close,Return and risk,1,Close / Open - 1,Buying or selling pressure during the session
+nifty_ret1,Market context,1,NIFTY 50 one-day return,The whole market's move today
+nifty_ret5,Market context,5,NIFTY 50 five-day return,The whole market's move this week
+rel_strength20,Market context,20,20-day return less the NIFTY's,Leading or lagging the market
+vix,Market context,level,India VIX close,Expected market volatility from option prices
+vix_change5,Market context,5,ln(VIX / VIX(t-5)),Fear rising or falling

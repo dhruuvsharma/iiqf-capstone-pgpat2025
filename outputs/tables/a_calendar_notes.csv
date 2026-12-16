@@ -1,0 +1,11 @@
+date,session,in_yahoo_data
+2021-11-04,Muhurat (one-hour Diwali session),True
+2022-10-24,Muhurat (one-hour Diwali session),True
+2023-11-12,"Muhurat (one-hour Diwali session, Sunday)",False
+2024-01-20,Special Saturday session,False
+2024-03-02,Special Saturday session (disaster-recovery drill),False
+2024-05-18,Special Saturday session (disaster-recovery drill),False
+2024-11-01,Muhurat (one-hour Diwali session),True
+2025-02-01,"Union Budget, Saturday",True
+2025-10-21,Muhurat (one-hour Diwali session),True
+2026-02-01,"Union Budget, Sunday",False

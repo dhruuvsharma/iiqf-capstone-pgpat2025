@@ -1,0 +1,3 @@
+segment,coverage_95,interval_width_pct,QLIKE_1day
+test,0.950949,5.73648,0.458859
+validation,0.941057,5.59423,0.427962

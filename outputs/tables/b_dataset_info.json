@@ -1,0 +1,9 @@
+{
+  "rows_before_warmup": 14800,
+  "rows_after_warmup": 12810,
+  "rows_dropped": 1990,
+  "first_usable_date": "2021-09-21",
+  "last_usable_date": "2026-11-30",
+  "features": 35,
+  "up_share": 0.508203125
+}

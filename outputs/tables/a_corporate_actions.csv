@@ -1,0 +1,6 @@
+ticker,date,event,return_pct,treatment
+TATASTEEL.NS,2022-07-28,"Split or bonus, 10 for 1",4.59661,Prices and volume adjusted by Yahoo
+RELIANCE.NS,2023-07-20,Jio Financial Services demerged,-0.121113,Yahoo scaled earlier prices: no artificial gap
+RELIANCE.NS,2024-10-28,"Split or bonus, 2 for 1",0.489512,Prices and volume adjusted by Yahoo
+HDFCBANK.NS,2025-08-26,"Split or bonus, 2 for 1",-0.880806,Prices and volume adjusted by Yahoo
+HINDUNILVR.NS,2025-12-05,Kwality Wall's (India) demerged,-5.01989,"Yahoo did NOT adjust: part of this day's fall is the spun-off business, not a loss"
